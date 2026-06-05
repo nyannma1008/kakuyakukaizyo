@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ようこそ</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #f7f7f7;
+      color: #333;
+      transition: background 1s, color 1s;
+      overflow: hidden;
+    }
+
+    /* --- 通常画面 --- */
+    #normal-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+
+    #normal-screen h1 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    #normal-screen button {
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 8px;
+      background: #0078ff;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #normal-screen button:hover {
+      background: #005fcc;
+    }
+
+    /* --- ウイルス風画面 --- */
+    .popup {
+      position: absolute;
+      width: 260px;
+      background: #111;
+      border: 2px solid #0f0;
+      box-shadow: 0 0 10px #0f0;
+      color: #0f0;
+      padding: 8px 8px 12px;
+      box-sizing: border-box;
+      z-index: 10;
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .popup-title {
+      font-weight: bold;
+    }
+
+    .popup-close {
+      cursor: pointer;
+      padding: 0 6px;
+      border: 1px solid #0f0;
+      border-radius: 3px;
+      font-size: 11px;
+    }
+
+    .popup-body {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 9999;
+    }
+
+    #overlay-text {
+      font-size: 5vw;
+      font-weight: 900;
+      color: #f00;
+      text-shadow:
+        0 0 10px #f00,
+        0 0 20px #f00,
+        0 0 40px #f00;
+      letter-spacing: 0.2em;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🌞 通常画面 -->
+  <div id="normal-screen">
+    <h1>おめでとう！</h1>
+    <p>確約を解除できるよ！</p>
+    <button id="unlock-btn">確約解除ボタン</button>
+  </div>
+
+  <!-- 💀 ウイルス風エンド画面 -->
+  <div id="overlay">
+    <div id="overlay-text">筋トレ筋トレ筋トレ筋トレ筋トレ筋トレ</div>
+  </div>
+
+  <script>
+    const MAX_POPUPS_BEFORE_END = 60;
+    let popupCount = 0;
+    let finished = false;
+
+    const normalScreen = document.getElementById("normal-screen");
+    const unlockBtn = document.getElementById("unlock-btn");
+
+    unlockBtn.addEventListener("click", () => {
+      // 画面を暗転＆ウイルス風モードへ
+      normalScreen.style.display = "none";
+      document.body.style.background = "#000";
+      document.body.style.color = "#0f0";
+
+      // 最初のポップアップ生成
+      for (let i = 0; i < 5; i++) spawnRandomPopup();
+
+      // 時間経過で増殖
+      const interval = setInterval(() => {
+        if (finished) {
+          clearInterval(interval);
+          return;
+        }
+        spawnRandomPopup();
+      }, 600);
+    });
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function createPopup(x = null, y = null) {
+      if (finished) return;
+
+      const popup = document.createElement('div');
+      popup.className = 'popup';
+
+      const header = document.createElement('div');
+      header.className = 'popup-header';
+
+      const title = document.createElement('div');
+      title.className = 'popup-title';
+      title.textContent = '今日は確約です。';
+
+      const close = document.createElement('div');
+      close.className = 'popup-close';
+      close.textContent = '×';
+
+      close.addEventListener('click', () => {
+        popup.remove();
+        if (finished) return;
+        for (let i = 0; i < 2; i++) spawnRandomPopup();
+        checkEnd();
+      });
+
+      header.appendChild(title);
+      header.appendChild(close);
+
+      const body = document.createElement('div');
+      body.className = 'popup-body';
+      body.textContent = '今日は確約です。逃げても無駄です。';
+
+      popup.appendChild(header);
+      popup.appendChild(body);
+      document.body.appendChild(popup);
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const rect = popup.getBoundingClientRect();
+      const pw = rect.width;
+      const ph = rect.height;
+
+      const posX = x !== null ? x : randomInt(0, Math.max(0, w - pw));
+      const posY = y !== null ? y : randomInt(0, Math.max(0, h - ph));
+
+      popup.style.left = posX + 'px';
+      popup.style.top = posY + 'px';
+
+      popupCount++;
+      checkEnd();
+    }
+
+    function spawnRandomPopup() {
+      createPopup();
+    }
+
+    function checkEnd() {
+      if (popupCount >= MAX_POPUPS_BEFORE_END && !finished) {
+        finished = true;
+
+        document.querySelectorAll('.popup').forEach(p => p.remove());
+
+        const overlay = document.getElementById('overlay');
+        overlay.style.display = 'flex';
+
+        fillBackgroundWithText();
+      }
+    }
+
+    function fillBackgroundWithText() {
+      for (let i = 0; i < 80; i++) {
+        const span = document.createElement('div');
+        span.textContent = '筋トレやれ';
+        span.style.position = 'fixed';
+        span.style.fontSize = randomInt(12, 32) + 'px';
+        span.style.color = 'rgba(0,0,255,' + (Math.random() * 0.6 + 0.2) + ')';
+        span.style.left = randomInt(0, window.innerWidth) + 'px';
+        span.style.top = randomInt(0, window.innerHeight) + 'px';
+        span.style.pointerEvents = 'none';
+        span.style.zIndex = 9000;
+        document.body.appendChild(span);
+      }
+    }
+  </script>
+</body>
+</html>
